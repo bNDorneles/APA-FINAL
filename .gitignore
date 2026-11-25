@@ -1,10 +1,10 @@
-target/
-__pycache__/
+# material de apoio da disciplina (não versionar)
+# saídas temporárias de desenvolvimento
 *.class
 .idea/
 .vscode/
-# material de apoio da disciplina (não versionar)
 /*.pdf
-# saídas temporárias de desenvolvimento
+__pycache__/
 out/
 results/raw/
+target/
