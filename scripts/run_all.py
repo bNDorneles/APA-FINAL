@@ -28,6 +28,8 @@ def main():
     ap.add_argument("--mode", default="full", choices=["greedy", "ils", "full"])
     ap.add_argument("--xmx", default="4g")
     ap.add_argument("--tag", default="", help="rótulo gravado em runs.csv")
+    ap.add_argument("--resume", action="store_true",
+                    help="pula instâncias que já têm solução em --out (retoma uma execução interrompida)")
     args = ap.parse_args()
 
     if not os.path.exists(JAR):
@@ -50,6 +52,10 @@ def main():
             for fn in sorted(os.listdir(in_dir)):
                 num = fn.split("_")[-1].split(".")[0]
                 if args.only and num not in args.only:
+                    continue
+                out_file = os.path.join(out_dir, fn)
+                if args.resume and os.path.exists(out_file) and os.path.getsize(out_file) > 0:
+                    print(f"{ds}/{fn}: já resolvida, pulando", flush=True)
                     continue
                 cmd = ["java", f"-Xmx{args.xmx}", f"-Dsbpo.time={args.time}", f"-Dsbpo.mode={args.mode}",
                        "-jar", JAR, os.path.join(in_dir, fn), os.path.join(out_dir, fn)]
