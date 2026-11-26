@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--mode", default="full", choices=["greedy", "ils", "full"])
     ap.add_argument("--xmx", default="4g")
     ap.add_argument("--tag", default="", help="rótulo gravado em runs.csv")
+    ap.add_argument("--jvm", default="", help="propriedades extras para a JVM separadas por vírgula, ex.: --jvm=-Dsbpo.fullModel=0")
     ap.add_argument("--resume", action="store_true",
                     help="pula instâncias que já têm solução em --out (retoma uma execução interrompida)")
     args = ap.parse_args()
@@ -58,7 +59,7 @@ def main():
                     print(f"{ds}/{fn}: já resolvida, pulando", flush=True)
                     continue
                 cmd = ["java", f"-Xmx{args.xmx}", f"-Dsbpo.time={args.time}", f"-Dsbpo.mode={args.mode}",
-                       "-jar", JAR, os.path.join(in_dir, fn), os.path.join(out_dir, fn)]
+                       *[j for j in args.jvm.split(",") if j], "-jar", JAR, os.path.join(in_dir, fn), os.path.join(out_dir, fn)]
                 t0 = time.time()
                 try:
                     p = subprocess.run(cmd, capture_output=True, text=True, timeout=args.time + 30)

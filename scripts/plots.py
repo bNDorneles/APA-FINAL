@@ -119,6 +119,37 @@ def phases(summary, runs, tag, out):
     return True
 
 
+def complexity(path, out):
+    """Tempo médio de uma avaliação do Packer × tamanho da entrada (Σ|o| + Σ_{a∈S}|a|), com ajuste linear."""
+    rows = read(path)
+    xs = [int(r["n_order_terms"]) + int(r["set_aisle_terms"]) for r in rows]
+    ys = [float(r["us_per_eval"]) for r in rows]
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+    a = my - b * mx
+    ss_res = sum((y - (a + b * x)) ** 2 for x, y in zip(xs, ys))
+    ss_tot = sum((y - my) ** 2 for y in ys)
+    r2 = 1 - ss_res / ss_tot
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for ds in ("a", "b", "x"):
+        pts = [(x, y) for x, y, r in zip(xs, ys, rows) if r["instance"].startswith(ds + "/")]
+        ax.scatter([p[0] for p in pts], [p[1] for p in pts], s=55, color=COLORS[ds], edgecolor=SURFACE,
+                   linewidth=2, label=f"dataset {ds.upper()}", zorder=3)
+    xl = [0, max(xs) * 1.05]
+    ax.plot(xl, [a + b * x for x in xl], color=INK2, linewidth=1.2, linestyle=(0, (4, 3)),
+            label=f"ajuste linear (R² = {r2:.3f})")
+    ax.set_xlim(left=0); ax.set_ylim(bottom=0)
+    ax.set_xlabel("tamanho da entrada  n = Σ|pedido| + Σ|corredor escolhido|")
+    ax.set_ylabel("tempo por avaliação do Packer (µs)")
+    ax.set_title("Complexidade na prática: o Packer é O(n)")
+    ax.legend(frameon=False, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return r2, b
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--summary", default=os.path.join(ROOT, "results", "summary.csv"))
@@ -133,6 +164,10 @@ def main():
     scatter(summary, os.path.join(figs, "obtido_vs_best.png"))
     if os.path.exists(args.runs):
         phases(summary, read(args.runs), args.tag, os.path.join(figs, "contribuicao_fases.png"))
+    comp = os.path.join(ROOT, "results", "complexidade_packer.csv")
+    if os.path.exists(comp):
+        r2, slope = complexity(comp, os.path.join(figs, "complexidade_packer.png"))
+        print(f"Complexidade: R² = {r2:.4f}, inclinação = {slope * 1000:.3f} ns por termo")
     print("Gráficos em", figs)
 
 

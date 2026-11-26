@@ -54,6 +54,7 @@ Regra de ouro: **pouco texto no slide**; a explicação vai na fala (ver `docs/r
 - Corredores fixos ⇒ capacidade por item
 - Guloso *first-fit decreasing*: pedidos maiores primeiro, aceita se couber
 - Custo **O(n)** por avaliação → dá para chamar milhares de vezes
+- Figura: `complexidade_packer.png` — **verificação empírica**: reta com R² = 0,982 nas 50 instâncias (~0,4 ms na maior)
 
 ### Slide 9 — Construtiva gulosa
 - Adiciona o corredor que mais aumenta as unidades

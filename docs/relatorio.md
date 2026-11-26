@@ -123,6 +123,14 @@ que reduz o modelo em uma ou duas ordens de grandeza.
 | Montagem do modelo de PLI (completo ou da vizinhança) | `O(Σ|o| + Σ|a|)` sobre os pedidos/corredores do modelo |
 | CP-SAT (cada iteração de Dinkelbach) | exponencial no pior caso (problema NP-difícil) — limitado por tempo |
 
+### 3.1 Verificação empírica
+`bench/PackerBenchmark.java` mede o tempo médio de uma avaliação do Packer nas 50 instâncias (conjuntos de
+10 corredores sorteados, com aquecimento da JIT). Ajustando uma reta tempo × `n` (`n = Σ|o| + Σ_{a∈S}|a|`),
+obtemos **R² = 0,982**, com ~5,3 ns por termo da entrada: o custo cresce linearmente, como previsto pela
+análise (`results/figs/complexidade_packer.png`, dados em `results/complexidade_packer.csv`). Na maior
+instância (x/0014, n ≈ 74 mil) uma avaliação custa ~0,4 ms, ou seja, cerca de 2.500 avaliações por segundo,
+o que viabiliza a busca local.
+
 O problema de decisão associado é NP-completo (generaliza a mochila multidimensional), então não se espera
 algoritmo polinomial exato; a estratégia combina heurísticas lineares por avaliação com um método exato
 limitado por tempo, que também serve para **provar** a otimalidade nas instâncias menores.

@@ -37,6 +37,7 @@
 
 **Slide 8 – Packer [5:40–6:30]**
 - Guloso tipo first-fit decreasing; custo linear; por isso aguenta milhares de avaliações.
+- Mostrar o gráfico de complexidade: não fiquei só na teoria, medi nas 50 instâncias → reta, R² = 0,982.
 
 **Slide 9 – Construtiva [6:30–7:20]**
 - Ganho marginal por corredor. Explicar a **poda UB/k** (argumento de limitante superior).
@@ -79,5 +80,6 @@
   Dinkelbach mantém o modelo linear inteiro e converge superlinearmente.
 - **Por que o guloso ordena por tamanho decrescente?** First-fit decreasing: itens grandes primeiro reduzem a fragmentação.
 - **Qual a complexidade de uma passada da busca local?** O((k + C + k·C)·n).
+- **Como você sabe que o Packer é linear na prática?** Benchmark nas 50 instâncias: tempo × n é uma reta (R² = 0,982).
 - **A solução é ótima?** Provada nas pequenas; nas grandes, comparada com o melhor conhecido.
 - **E se o CP-SAT não terminar?** O vigia interrompe no prazo e sempre existe a solução heurística factível.
