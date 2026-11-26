@@ -15,7 +15,8 @@ maximizando **unidades coletadas / número de corredores visitados**.
 | 0 | Pré-processamento | descarta pedidos impossíveis (`u_o > UB` ou demanda > estoque total) |
 | 1 | Construtivas gulosas | solução factível rápida (corredores por estoque; guloso por ganho marginal) |
 | 2 | ILS (busca local iterada) | remover / adicionar / trocar corredor + perturbação |
-| 3 | Dinkelbach + CP-SAT | resolve `max D·Σu·x − N·Σy` com *warm start*; prova otimalidade quando `F(λ)=0` |
+| 3 | Dinkelbach + CP-SAT | resolve `max D·Σu·x − N·Σy` com *warm start*; prova otimalidade quando `F(λ)=0` (instâncias pequenas) |
+| 4 | LNS com CP-SAT | Dinkelbach exato restrito a uma vizinhança adaptativa de corredores (instâncias grandes) |
 
 Detalhes, modelo matemático e análise de complexidade: [`docs/relatorio.md`](docs/relatorio.md).
 
@@ -31,6 +32,9 @@ src/main/java/org/sbpo2025/challenge/
 scripts/run_all.py             execução em lote (Windows/Linux)
 scripts/evaluate.py            checker oficial em todas as soluções + comparação com best_objectives.csv
 scripts/plots.py               gráficos dos resultados
+scripts/figuras_didaticas.py   figuras explicativas (exemplo pequeno e Dinkelbach)
+scripts/run_final.ps1          execução final completa (roda, valida e gera gráficos)
+docs/                          relatório técnico, conteúdo dos slides e roteiro do vídeo
 solutions/{a,b,x}/             soluções entregues
 results/                       summary.csv, gráficos e logs das execuções
 ```
@@ -45,7 +49,13 @@ java -jar target/ChallengeSBPO2025-1.0.jar datasets/a/instance_0001.txt saida.tx
 python checker.py datasets/a/instance_0001.txt saida.txt  # checker oficial
 
 python scripts/run_all.py --time 600 --out solutions      # todas as instâncias (limite oficial 600 s)
-python scripts/evaluate.py --sol solutions                # valida e gera results/summary.csv
+python scripts/evaluate.py --sol solutions                # valida e gera results/summary.csv e summary.md
+python scripts/plots.py                                   # gráficos em results/figs/
+```
+
+Execução final completa (Windows, offline, ~6–8 h, retoma se for interrompida):
+```powershell
+powershell -ExecutionPolicy Bypass -File scriptsun_final.ps1
 ```
 Opções do solver (propriedades JVM): `-Dsbpo.time=<s>` (limite, padrão 600), `-Dsbpo.mode=greedy|ils|full`,
 `-Dsbpo.verbose=true` (log das iterações de Dinkelbach).

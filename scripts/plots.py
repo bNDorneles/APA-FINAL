@@ -33,29 +33,30 @@ def read(path):
 
 
 def pct_by_instance(summary, out):
-    fig, ax = plt.subplots(figsize=(14, 5))
-    xs, labels = [], []
-    pos = 0
+    """Pontos (não barras): o eixo pode começar perto de 100% sem distorcer a leitura."""
+    fig, ax = plt.subplots(figsize=(14, 5.2))
+    xs, labels, pos = [], [], 0
     for ds in ("a", "b", "x"):
         rs = [r for r in summary if r["dataset"] == ds]
         p = [pos + i for i in range(len(rs))]
         vals = [100 * float(r["ratio"]) for r in rs]
-        ax.bar(p, vals, width=0.78, color=COLORS[ds], label=f"dataset {ds.upper()}", edgecolor=SURFACE, linewidth=2)
+        ax.scatter(p, vals, s=70, color=COLORS[ds], edgecolor=SURFACE, linewidth=2, zorder=3,
+                   label=f"dataset {ds.upper()}")
         for pi, v in zip(p, vals):
             if v < 99.95:
-                ax.text(pi, v + 0.4, f"{v:.1f}", ha="center", va="bottom", fontsize=8, color=INK2)
+                ax.annotate(f"{v:.2f}%", (pi, v), textcoords="offset points", xytext=(0, -16),
+                            ha="center", fontsize=8.5, color=INK2)
         xs += p
         labels += [r["instance"][-8:-4].lstrip("0") for r in rs]
         pos += len(rs) + 1.5
     ax.axhline(100, color=INK2, linewidth=1, linestyle=(0, (4, 3)))
-    ax.text(xs[-1] + 0.8, 100, "melhor conhecido", va="center", fontsize=9, color=INK2)
     lo = min(100 * float(r["ratio"]) for r in summary)
-    ax.set_ylim(max(0, lo - 5), 102.5)
+    ax.set_ylim(max(0, lo - max(0.5, (100 - lo) * 0.25)), 100 + max(0.3, (100 - lo) * 0.08))
     ax.set_xticks(xs, labels, fontsize=8)
+    ax.set_xlabel("instância")
     ax.set_ylabel("% do melhor valor conhecido")
-    ax.set_title("Qualidade por instância (obtido / melhor conhecido)")
-    ax.legend(frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(0, 1.02, 1, 0.1))
-    ax.title.set_position((0, 1.12))
+    ax.set_title("Qualidade por instância (100% = empate com o melhor conhecido)", pad=34)
+    ax.legend(frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(0, 1.0))
     fig.tight_layout()
     fig.savefig(out, dpi=200)
     plt.close(fig)
@@ -96,15 +97,21 @@ def phases(summary, runs, tag, out):
             v = float(r[ph]) if r[ph] else prev
             prev = max(prev, v)
             acc[ph].append(100 * prev / best[k])
-    names = ["Construtiva\ngulosa", "+ ILS", "+ Dinkelbach\nCP-SAT"]
+    names = ["Construtiva gulosa", "+ ILS", "+ Dinkelbach / LNS (CP-SAT)"]
     vals = [sum(acc[p]) / len(acc[p]) for p in ("greedy", "ils", "cpsat")]
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.bar(names, vals, width=0.55, color=PHASE_COLOR, edgecolor=SURFACE, linewidth=2)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.plot(range(3), vals, color=PHASE_COLOR, linewidth=2, zorder=2)
+    ax.scatter(range(3), vals, s=90, color=PHASE_COLOR, edgecolor=SURFACE, linewidth=2, zorder=3)
     for i, v in enumerate(vals):
-        ax.text(i, v + 0.3, f"{v:.2f}%", ha="center", va="bottom", fontsize=12, color=INK, fontweight="bold")
-    ax.set_ylim(min(vals) - 5, 101)
+        ax.annotate(f"{v:.2f}%", (i, v), textcoords="offset points", xytext=(0, -24), ha="center",
+                    fontsize=12, color=INK, fontweight="bold")
+    ax.set_xticks(range(3), names)
+    ax.set_xlim(-0.4, 2.4)
+    span = max(100 - min(vals), 0.5)
+    ax.set_ylim(min(vals) - span * 0.3, 100 + span * 0.15)
+    ax.axhline(100, color=INK2, linewidth=1, linestyle=(0, (4, 3)))
     ax.set_ylabel("média de % do melhor conhecido")
-    ax.set_title(f"Contribuição de cada fase ({len(last)} instâncias)")
+    ax.set_title(f"Evolução da qualidade por fase ({len(last)} instâncias)")
     fig.tight_layout()
     fig.savefig(out, dpi=200)
     plt.close(fig)

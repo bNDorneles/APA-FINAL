@@ -1,4 +1,4 @@
-# Relatório técnico — Wave Order Picking (SBPO 2025)
+# Relatório técnico — Separação de Pedidos por Ondas (SBPO 2025)
 
 Disciplina: Análise e Projeto de Algoritmos — UNIPAMPA
 Autor: Bernardo Dorneles
@@ -37,11 +37,11 @@ Observações importantes para o projeto do algoritmo:
 * a decisão estrutural é **quais corredores visitar** (poucas centenas), enquanto os pedidos chegam a dezenas de milhares.
   Por isso as heurísticas buscam no espaço de corredores e os pedidos são decididos por um guloso.
 
-## 2. Estratégia: abordagem híbrida em 4 fases
+## 2. Estratégia: abordagem híbrida
 
 ```
-Leitura ─► Pré-processamento ─► Construtivas ─► ILS ─► Dinkelbach + CP-SAT ─► melhor solução factível
-            (descarta pedidos)   (gulosas)     (25–45% do tempo)  (resto do tempo, warm start)
+Leitura ─► Pré-processamento ─► Construtivas ─► ILS ─► Dinkelbach (modelo completo) ─► LNS com CP-SAT ─► melhor solução
+            (descarta pedidos)   (gulosas)    (até 30%)   (só instâncias pequenas)       (resto do tempo)
 ```
 
 ### 2.1 Pré-processamento — `model/Instance.java`
@@ -82,13 +82,35 @@ F(λ) = max Σ u_o x_o − λ Σ y_a    (mesmas restrições)
 * Se `F(λ) = 0` com status ÓTIMO, `λ` é a **razão ótima** (certificado de otimalidade).
 
 Como `λ` é racional, multiplicamos por `D*` e o objetivo fica inteiro: `max D*·Σ u x − N*·Σ y`, adequado ao CP-SAT.
-A melhor solução heurística entra como *hint* (warm start), garantindo que o solver começa com `F = 0`.
-Convergência: Dinkelbach é superlinear; na prática 1–3 iterações quando a heurística já é boa.
+A melhor solução heurística entra como *hint* (warm start) e a restrição `F ≥ 0` impede o solver de devolver algo pior.
+Convergência: Dinkelbach é superlinear; na prática 1–3 iterações quando a heurística já é boa
+(figura `results/figs/dinkelbach.png`: na instância a/0020 o método vai de λ = 1 → 4 → 5 e para com F = 0).
 
-### 2.6 Garantias
+O modelo completo só é usado quando é pequeno (≤ 30 mil termos pedido×item). Nessas instâncias o CP-SAT
+prova o ótimo em poucos segundos e a execução termina cedo; por isso a ILS recebe só 5% do tempo nelas.
+
+### 2.6 Large Neighborhood Search (LNS) com subproblema exato
+Nas instâncias grandes (até 68 mil pedidos) o modelo completo não cabe no tempo: nos testes o CP-SAT não
+conseguia nem reproduzir a solução de partida. A saída foi resolver o **mesmo Dinkelbach exato**, mas
+restrito a uma **vizinhança**: os corredores da melhor solução + `extra` corredores candidatos (os melhores
+pela demanda residual e alguns aleatórios). Só entram no modelo os pedidos que cabem nesses corredores, o
+que reduz o modelo em uma ou duas ordens de grandeza.
+
+* `extra = 0` é um **re-empacotamento exato**: os corredores ficam fixos e o CP-SAT escolhe os pedidos de forma ótima.
+  Isso corrige a principal fraqueza do guloso (não fechar exatamente no `UB`). Exemplos: x/0014 passou de
+  4899 para 4901 unidades em 3 corredores (1633,00 → 1633,67) e b/0011 de 8987 para 8988 em 10 corredores
+  (898,7 → 898,8). Nos dois casos chegou ao melhor valor conhecido.
+* A vizinhança é **adaptativa**: quando o CP-SAT prova que não há melhora nela (`F = 0` ótimo), `extra` dobra;
+  quando o solver não responde no tempo da rodada (20 s), `extra` cai pela metade.
+
+### 2.7 Garantias e engenharia
 * Toda solução devolvida é validada por `isSolutionFeasible` (mesma lógica do `checker.py`) antes da escrita.
 * Se o CP-SAT falhar (memória/tempo), mantém-se a melhor heurística.
-* Tempo controlado por `getRemainingTime` com folga de segurança de 20 s sobre o limite oficial de 600 s.
+* Tempo: folga de segurança de 20 s sobre o limite oficial de 600 s. Nos testes, o CP-SAT às vezes
+  **não respeitava o próprio limite de tempo** (um caso passou de 400 s num limite de 120 s). Isso resultaria em
+  zero na instância, porque a saída só é escrita no fim. Solução: uma *thread* vigia que chama
+  `stopSearch()` no prazo.
+* Execução reprodutível: sementes fixas na ILS/LNS; `scripts/run_all.py --resume` retoma uma execução interrompida.
 
 ## 3. Análise de complexidade (resumo)
 | Etapa | Custo |
@@ -98,17 +120,58 @@ Convergência: Dinkelbach é superlinear; na prática 1–3 iterações quando a
 | Packer (1 avaliação) | `O(Σ_{a∈S}|a| + Σ_o|o|)` = `O(n)` |
 | Construtiva gulosa | `O(K · |A| · n)` |
 | 1 passada da busca local | `O((k + C + k·C) · n)` |
-| CP-SAT | exponencial no pior caso (problema NP-difícil) — limitado por tempo |
+| Montagem do modelo de PLI (completo ou da vizinhança) | `O(Σ|o| + Σ|a|)` sobre os pedidos/corredores do modelo |
+| CP-SAT (cada iteração de Dinkelbach) | exponencial no pior caso (problema NP-difícil) — limitado por tempo |
 
 O problema de decisão associado é NP-completo (generaliza a mochila multidimensional), então não se espera
 algoritmo polinomial exato; a estratégia combina heurísticas lineares por avaliação com um método exato
 limitado por tempo, que também serve para **provar** a otimalidade nas instâncias menores.
 
 ## 4. Resultados
-_(preenchido após a execução final — ver `results/summary.csv` e `results/figs/`)_
+
+### 4.1 Ambiente
+Notebook com 8 threads e 7,7 GB de RAM, Windows 11, Java 17, OR-Tools 9.11. Limite de 600 s por instância
+(o mesmo do desafio). Validação com o `checker.py` oficial; comparação com `best_objectives.csv`
+(melhores valores obtidos por todas as equipes nas três fases do desafio).
+
+### 4.2 Testes preliminares (limite de 60–120 s, durante o desenvolvimento)
+| Instância | Guloso | + ILS | + Dinkelbach/LNS | Melhor conhecido |
+|---|---|---|---|---|
+| a/0001 | 13,20 | 15,00 | 15,00 (ótimo provado) | 15,00 |
+| a/0004 | 1,375 | 3,50 | 3,50 (ótimo provado) | 3,50 |
+| a/0009 | 2,70 | 4,4167 | 4,4167 (ótimo provado) | 4,4167 |
+| a/0005 | 176,875 | 177,875 | 177,875 | 177,875 |
+| a/0014 | 181,636 | 181,636 | 181,636 | 181,636 |
+| b/0011 | 898,70 | 898,70 | **898,80** | 898,80 |
+| x/0014 | 1633,00 | 1633,00 | **1633,67** | 1633,67 |
+
+Observações: a construtiva gulosa sozinha já chega perto do melhor nas instâncias grandes; a ILS é decisiva
+nas pequenas e médias (muda a escolha de corredores); a LNS fecha o último detalhe do empacotamento.
+
+### 4.3 Execução final (600 s por instância)
+_(preencher com `results/summary.md` gerado pelo `scripts/evaluate.py` após `scripts/run_final.ps1`)_
+
+Figuras: `results/figs/qualidade_por_instancia.png`, `results/figs/obtido_vs_best.png`,
+`results/figs/contribuicao_fases.png`.
 
 ## 5. Discussão crítica
-_(preenchido após a execução final)_
+**O que funcionou**
+* Separar a decisão estrutural (corredores, centenas) da decisão em massa (pedidos, dezenas de milhares):
+  a busca acontece num espaço pequeno e cada avaliação custa tempo linear.
+* A poda `UB/k`: um argumento simples de limitante superior que corta a construtiva cedo.
+* Combinar heurística e método exato: a heurística dá a solução inicial e o *hint*; o CP-SAT prova o ótimo
+  nas pequenas e, via LNS, corrige o empacotamento nas grandes.
+
+**Limitações**
+* O modelo completo de Dinkelbach não escala: nas instâncias grandes não temos certificado de otimalidade,
+  só a comparação com o melhor conhecido.
+* O Packer guloso usa uma única ordem de prioridade; a LNS compensa isso, mas só na vizinhança da melhor solução.
+* Recursos do notebook (7,7 GB de RAM, 8 threads) limitam o tamanho dos subproblemas exatos.
+
+**O que faria com mais tempo**
+* Limitantes superiores pela relaxação linear (mostrar o *gap* de otimalidade, não só a distância ao melhor conhecido).
+* Busca paramétrica no número de corredores `k` (para cada `k`, maximizar unidades), alternativa ao Dinkelbach.
+* Rodar várias vizinhanças da LNS em paralelo.
 
 ## 6. Uso de IA
 Ferramenta: Claude Code (Anthropic). Usada para ideação da abordagem, escrita de código, scripts de

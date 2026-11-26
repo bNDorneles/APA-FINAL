@@ -58,9 +58,16 @@ public class ChallengeSolver {
         best = ls.constructGreedy(best);
         log(stats, "greedy", best, start);
 
+        // Tamanho do modelo de PLI (nº de termos pedido×item). Instâncias pequenas vão cedo para o
+        // modelo completo, que costuma provar o ótimo em segundos e encerrar a execução.
+        long modelSize = 0;
+        for (int o : in.validOrders) modelSize += in.orderItem[o].length;
+        boolean smallModel = modelSize <= FULL_MODEL_LIMIT;
+
         // Fase 2: ILS
         if (!MODE.equals("greedy") && best != null) {
-            long ilsDeadline = MODE.equals("ils") ? end : start + (long) ((end - start) * 0.30);
+            double ilsShare = smallModel ? 0.05 : 0.30;
+            long ilsDeadline = MODE.equals("ils") ? end : start + (long) ((end - start) * ilsShare);
             LocalSearch ils = new LocalSearch(in, packer, 7L, ilsDeadline);
             Wave w = ils.ils(best, Integer.MAX_VALUE);
             if (w.betterThan(best)) best = w;
@@ -73,9 +80,7 @@ public class ChallengeSolver {
             try {
                 boolean verbose = Boolean.getBoolean("sbpo.verbose");
                 DinkelbachCpSat dk = new DinkelbachCpSat(in, Runtime.getRuntime().availableProcessors());
-                long modelSize = 0;
-                for (int o : in.validOrders) modelSize += in.orderItem[o].length;
-                if (modelSize <= FULL_MODEL_LIMIT) {
+                if (smallModel) {
                     long dl = start + (long) ((end - start) * 0.65);
                     Wave w = dk.solve(best, null, Math.min(dl, end), verbose);
                     optimal = dk.provedOptimal;
