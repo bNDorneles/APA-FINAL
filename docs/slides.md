@@ -77,6 +77,7 @@ Regra de ouro: **pouco texto no slide**; a explicação vai na fala (ver `docs/r
 - Resolve o Dinkelbach **exato** só com os corredores da melhor solução + alguns candidatos
 - Vizinhança **adaptativa**: cresce quando esgota, encolhe quando o solver não responde
 - Exemplo real: x/0014 subiu de 1633,00 → **1633,67** (= melhor conhecido) só re-empacotando
+- Na execução final, b/0012 e b/0013 ficaram **acima** do melhor valor do desafio
 
 ### Slide 13 — Engenharia / garantias
 - Toda solução é validada antes de ser escrita (mesma lógica do `checker.py`)
@@ -86,12 +87,13 @@ Regra de ouro: **pouco texto no slide**; a explicação vai na fala (ver `docs/r
 ### Slide 14 — Resultados gerais
 - Tabela resumo por dataset (preencher com `results/summary.csv`):
 
-  | Dataset | Instâncias | % médio do melhor | Iguais ao melhor |
-  |---|---|---|---|
-  | A | 20 | _ | _ |
-  | B | 15 | _ | _ |
-  | X | 15 | _ | _ |
-- 100% das soluções factíveis no `checker.py`
+  | Dataset | Instâncias | % médio do melhor | Iguais ou acima | Ótimo provado |
+  |---|---|---|---|---|
+  | A | 20 | 99,87% | 18 | 14 |
+  | B | 15 | 100,005% | 14 | 5 |
+  | X | 15 | 100,00% | 15 | 4 |
+  | **Total** | **50** | **99,95%** | **47** | **23** |
+- Destaques em números grandes (cards): **50/50 factíveis** · **47/50 ≥ melhor conhecido** · **23 ótimos provados** · **2 acima do melhor do desafio** (b/0012, b/0013)
 
 ### Slide 15 — Qualidade por instância
 - Figura: `qualidade_por_instancia.png`
@@ -100,10 +102,11 @@ Regra de ouro: **pouco texto no slide**; a explicação vai na fala (ver `docs/r
 - Figura: `obtido_vs_best.png` (pontos sobre a diagonal = empate com o melhor)
 
 ### Slide 17 — O que cada fase contribui
-- Figura: `contribuicao_fases.png`
+- Figura: `contribuicao_fases.png` (96,27% → 99,80% → 99,95%)
 
 ### Slide 18 — Discussão crítica
 - O que funcionou: busca no espaço de corredores + subproblema exato
+- Onde ficou abaixo: a/0010 (97,99%), a/0011 (99,41%), b/0006 (99,93%) — muitos corredores, prova não fecha em 10 min
 - Limitações: o CP-SAT no modelo completo não escala; ótimo provado só nas pequenas
 - Próximos passos: limitantes superiores (relaxação linear), LNS em paralelo
 

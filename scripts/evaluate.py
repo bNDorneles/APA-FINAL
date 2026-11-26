@@ -13,6 +13,24 @@ sys.path.insert(0, ROOT)
 from checker import WaveOrderPicking  # noqa: E402  (checker oficial do desafio)
 
 
+def fast_feasible(wop, orders, aisles):
+    """Mesma regra do checker.is_solution_feasible, mas em tempo linear.
+
+    O checker oficial, para cada item, percorre todos os pedidos escolhidos (O(|itens|·|pedidos|)), o que leva
+    horas nas instâncias grandes. Aqui acumulamos demanda e oferta por item numa única passada.
+    """
+    from collections import Counter
+    units = sum(sum(wop.orders[o].values()) for o in orders)
+    if not (wop.wave_size_lb <= units <= wop.wave_size_ub):
+        return False
+    need, have = Counter(), Counter()
+    for o in orders:
+        need.update(wop.orders[o])
+    for a in aisles:
+        have.update(wop.aisles[a])
+    return all(q <= have[i] for i, q in need.items())
+
+
 def load_optimal_flags():
     """Lê results/raw/runs.csv (se existir) e devolve {(dataset, instancia): ótimo provado?} da última execução."""
     path = os.path.join(ROOT, "results", "raw", "runs.csv")
@@ -58,6 +76,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sol", default="solutions")
     ap.add_argument("--out", default=os.path.join("results", "summary.csv"))
+    ap.add_argument("--official", action="store_true",
+                    help="usa o is_solution_feasible do checker oficial (quadrático: horas nas instâncias grandes)")
     args = ap.parse_args()
 
     rows, infeasible = [], 0
@@ -71,7 +91,7 @@ def main():
                 wop = WaveOrderPicking()
                 wop.read_input(os.path.join(ROOT, "datasets", ds, inst))
                 o, a = wop.read_output(sol)
-                feas = bool(wop.is_solution_feasible(o, a))
+                feas = bool(wop.is_solution_feasible(o, a)) if args.official else fast_feasible(wop, o, a)
                 if feas:
                     obj = float(wop.compute_objective_function(o, a))
                 else:

@@ -20,6 +20,17 @@ maximizando **unidades coletadas / número de corredores visitados**.
 
 Detalhes, modelo matemático e análise de complexidade: [`docs/relatorio.md`](docs/relatorio.md).
 
+## Resultados (600 s por instância)
+| Dataset | Instâncias | % médio do melhor conhecido | Iguais ou acima | Ótimo provado |
+|---|---|---|---|---|
+| A | 20 | 99,87% | 18 | 14 |
+| B | 15 | 100,005% | 14 | 5 |
+| X | 15 | 100,00% | 15 | 4 |
+| **Total** | **50** | **99,95%** | **47** | **23** |
+
+50/50 soluções factíveis. b/0012 e b/0013 ficaram acima do melhor valor conhecido do desafio.
+Tabela completa: [`results/summary.md`](results/summary.md) · soluções: [`solutions/`](solutions/) · gráficos: [`results/figs/`](results/figs/).
+
 ## Estrutura
 ```
 src/main/java/org/sbpo2025/challenge/
@@ -55,7 +66,8 @@ python scripts/plots.py                                   # gráficos em results
 
 Execução final completa (Windows, offline, ~6–8 h, retoma se for interrompida):
 ```powershell
-powershell -ExecutionPolicy Bypass -File scriptsun_final.ps1
+powershell -ExecutionPolicy Bypass -File scripts
+un_final.ps1
 ```
 Opções do solver (propriedades JVM): `-Dsbpo.time=<s>` (limite, padrão 600), `-Dsbpo.mode=greedy|ils|full`,
 `-Dsbpo.verbose=true` (log das iterações de Dinkelbach).

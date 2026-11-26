@@ -149,7 +149,24 @@ Observações: a construtiva gulosa sozinha já chega perto do melhor nas instâ
 nas pequenas e médias (muda a escolha de corredores); a LNS fecha o último detalhe do empacotamento.
 
 ### 4.3 Execução final (600 s por instância)
-_(preencher com `results/summary.md` gerado pelo `scripts/evaluate.py` após `scripts/run_final.ps1`)_
+Execução de 25 → 26/11/2026, das 23:32 às 04:31 (~5 h para as 50 instâncias; as que têm ótimo provado
+terminam em 30 s a 5 min). Tabela completa por instância em `results/summary.md`.
+
+| Dataset | Instâncias | % médio do melhor conhecido | Pior caso | Iguais ou acima do melhor | Ótimo provado | Infactíveis |
+|---|---|---|---|---|---|---|
+| A | 20 | 99,870% | 97,99% (a/0010) | 18 | 14 | 0 |
+| B | 15 | 100,005% | 99,93% (b/0006) | 14 | 5 | 0 |
+| X | 15 | 100,000% | 100,00% | 15 | 4 | 0 |
+| **Total** | **50** | **99,949%** | 97,99% | **47** | **23** | **0** |
+
+* **50/50 soluções factíveis.**
+* **47 de 50** iguais ou acima do melhor valor conhecido do desafio (melhor resultado entre todas as equipes, nas três fases).
+* **2 acima do melhor conhecido** (confirmadas com o `checker.py` oficial, `results/raw/checker_oficial_b12_b13.txt`): b/0012 (568,364 contra 567,636; +0,13%) e b/0013 (757,111 contra 757,000; +0,015%).
+* **3 abaixo:** a/0010 (16,767 contra 17,112; 97,99%), a/0011 (16,750 contra 16,850; 99,41%) e b/0006 (83,971 contra 84,028; 99,93%).
+* **23 ótimos provados** pelo Dinkelbach com CP-SAT (todos coincidem com o melhor conhecido, o que confirma que esses valores eram ótimos).
+
+**Contribuição das fases** (média de % do melhor conhecido nas 50 instâncias, `contribuicao_fases.png`):
+construtiva gulosa 96,27% → + ILS 99,80% → + Dinkelbach/LNS 99,95%.
 
 Figuras: `results/figs/qualidade_por_instancia.png`, `results/figs/obtido_vs_best.png`,
 `results/figs/contribuicao_fases.png`.
@@ -161,6 +178,12 @@ Figuras: `results/figs/qualidade_por_instancia.png`, `results/figs/obtido_vs_bes
 * A poda `UB/k`: um argumento simples de limitante superior que corta a construtiva cedo.
 * Combinar heurística e método exato: a heurística dá a solução inicial e o *hint*; o CP-SAT prova o ótimo
   nas pequenas e, via LNS, corrige o empacotamento nas grandes.
+
+**Sobre as instâncias abaixo do melhor conhecido**
+* a/0010 e a/0011 têm muitos corredores (383 e 375). Por serem pequenas em número de pedidos, o modelo
+  completo de Dinkelbach foi usado, mas o CP-SAT não conseguiu nem melhorar a solução da ILS nem provar o
+  ótimo em 10 min: com centenas de corredores, o limitante da relaxação fica fraco.
+* b/0006 ficou a 0,07%: diferença de poucas unidades no empacotamento, típica do limite de tempo.
 
 **Limitações**
 * O modelo completo de Dinkelbach não escala: nas instâncias grandes não temos certificado de otimalidade,

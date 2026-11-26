@@ -59,13 +59,14 @@
 ## Bloco 3 — Resultados e discussão [11:00–15:00]
 
 **Slide 14 – Resumo [11:00–11:45]**
-- Números da tabela; todas as soluções factíveis.
+- 50/50 factíveis; 47 de 50 iguais ou acima do melhor conhecido; média 99,95%.
+- 23 ótimos provados; 2 instâncias **acima** do melhor resultado do desafio (b/0012, b/0013).
 
 **Slides 15–16 – Gráficos [11:45–13:00]**
-- Onde empata com o melhor conhecido, onde fica abaixo e por quê.
+- Quase tudo na linha dos 100%; os 3 pontos abaixo (a/0010, a/0011, b/0006) e o porquê.
 
 **Slide 17 – Fases [13:00–13:40]**
-- O guloso já é forte; ILS e LNS fecham os últimos décimos — que decidem a competição.
+- Guloso 96,27% → ILS 99,80% → Dinkelbach/LNS 99,95%: o guloso é forte, mas os últimos décimos decidem a competição.
 
 **Slide 18 – Discussão crítica [13:40–14:30]**
 - Limitações honestas e o que faria com mais tempo.

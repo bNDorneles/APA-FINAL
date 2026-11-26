@@ -43,8 +43,9 @@ def pct_by_instance(summary, out):
         ax.scatter(p, vals, s=70, color=COLORS[ds], edgecolor=SURFACE, linewidth=2, zorder=3,
                    label=f"dataset {ds.upper()}")
         for pi, v in zip(p, vals):
-            if v < 99.95:
-                ax.annotate(f"{v:.2f}%", (pi, v), textcoords="offset points", xytext=(0, -16),
+            if abs(v - 100) >= 0.005:
+                up = v > 100
+                ax.annotate(f"{v:.2f}%", (pi, v), textcoords="offset points", xytext=(0, 9 if up else -16),
                             ha="center", fontsize=8.5, color=INK2)
         xs += p
         labels += [r["instance"][-8:-4].lstrip("0") for r in rs]
