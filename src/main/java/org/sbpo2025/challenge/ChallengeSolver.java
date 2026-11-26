@@ -1,6 +1,11 @@
 package org.sbpo2025.challenge;
 
 import org.apache.commons.lang3.time.StopWatch;
+import org.sbpo2025.challenge.exact.DinkelbachCpSat;
+import org.sbpo2025.challenge.heuristic.LocalSearch;
+import org.sbpo2025.challenge.heuristic.Packer;
+import org.sbpo2025.challenge.model.Instance;
+import org.sbpo2025.challenge.model.Wave;
 
 import java.util.Arrays;
 import java.util.List;
@@ -9,7 +14,18 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 public class ChallengeSolver {
-    private final long MAX_RUNTIME = 600000; // milliseconds; 10 minutes
+    /** Limite oficial: 10 min. Pode ser reduzido nos experimentos com -Dsbpo.time=segundos. */
+    private final long MAX_RUNTIME = 1000L * Long.getLong("sbpo.time", 600L); // milliseconds
+    /** Folga de segurança (s) para escrita da saída e encerramento da JVM. */
+    private static final long SAFETY_SECONDS = Long.getLong("sbpo.safety", 20L);
+    /** Modo: greedy | ils | full (padrão). Permite medir a contribuição de cada etapa. */
+    private static final String MODE = System.getProperty("sbpo.mode", "full");
+    /** Tamanho (Σ|o| dos pedidos válidos) até o qual tentamos o modelo completo de Dinkelbach. */
+    private static final long FULL_MODEL_LIMIT = Long.getLong("sbpo.fullModel", 30000L);
+    /** LNS: corredores candidatos por vizinhança (melhores pelo resíduo + aleatórios) e tempo por rodada. */
+    private static final int LNS_TOP = Integer.getInteger("sbpo.lnsTop", 15);
+    private static final int LNS_RANDOM = Integer.getInteger("sbpo.lnsRandom", 10);
+    private static final long LNS_SECONDS = Long.getLong("sbpo.lnsSeconds", 20L);
 
     protected List<Map<Integer, Integer>> orders;
     protected List<Map<Integer, Integer>> aisles;
@@ -27,8 +43,89 @@ public class ChallengeSolver {
     }
 
     public ChallengeSolution solve(StopWatch stopWatch) {
-        // Implement your solution here
-        return null;
+        Instance in = new Instance(orders, aisles, nItems, waveSizeLB, waveSizeUB);
+        long start = System.nanoTime();
+        long budgetNs = Math.max(1L, (MAX_RUNTIME / 1000 - SAFETY_SECONDS)) * 1_000_000_000L
+                - stopWatch.getTime(TimeUnit.NANOSECONDS);
+        long end = start + Math.max(budgetNs, 1_000_000_000L);
+        StringBuilder stats = new StringBuilder("STATS");
+
+        // Fase 1: construtivas (rápida e gulosa)
+        Packer packer = new Packer(in);
+        long greedyDeadline = start + (long) ((end - start) * 0.25);
+        LocalSearch ls = new LocalSearch(in, packer, 20251125L, greedyDeadline);
+        Wave best = ls.constructFast();
+        best = ls.constructGreedy(best);
+        log(stats, "greedy", best, start);
+
+        // Fase 2: ILS
+        if (!MODE.equals("greedy") && best != null) {
+            long ilsDeadline = MODE.equals("ils") ? end : start + (long) ((end - start) * 0.30);
+            LocalSearch ils = new LocalSearch(in, packer, 7L, ilsDeadline);
+            Wave w = ils.ils(best, Integer.MAX_VALUE);
+            if (w.betterThan(best)) best = w;
+            log(stats, "ils", best, start);
+        }
+
+        // Fase 3: Dinkelbach + CP-SAT (modelo completo se for pequeno) e LNS com subproblema exato
+        boolean optimal = false;
+        if (MODE.equals("full") && best != null && System.nanoTime() < end) {
+            try {
+                boolean verbose = Boolean.getBoolean("sbpo.verbose");
+                DinkelbachCpSat dk = new DinkelbachCpSat(in, Runtime.getRuntime().availableProcessors());
+                long modelSize = 0;
+                for (int o : in.validOrders) modelSize += in.orderItem[o].length;
+                if (modelSize <= FULL_MODEL_LIMIT) {
+                    long dl = start + (long) ((end - start) * 0.65);
+                    Wave w = dk.solve(best, null, Math.min(dl, end), verbose);
+                    optimal = dk.provedOptimal;
+                    if (w.betterThan(best) && isSolutionFeasible(w.toChallengeSolution())) best = w;
+                }
+                // LNS adaptativa: vizinhança = corredores da melhor solução + "extra" candidatos.
+                // extra = 0 é um re-empacotamento exato dos pedidos; cresce quando a vizinhança é
+                // esgotada (provada sem melhora) e encolhe quando o CP-SAT não responde a tempo.
+                LocalSearch ranker = new LocalSearch(in, packer, 99L, end);
+                java.util.Random rnd = new java.util.Random(2025L);
+                int round = 0, extra = 0, maxExtra = LNS_TOP + LNS_RANDOM;
+                while (!optimal && System.nanoTime() < end - 1_000_000_000L) {
+                    round++;
+                    boolean[] allowed = new boolean[in.nAisles];
+                    for (int a : best.aisles) allowed[a] = true;
+                    int[] ranked = ranker.rankOutside(best.aisles, best.aisles.length, allowed.clone());
+                    int top = Math.min(ranked.length, (extra + 1) / 2 + extra / 4);
+                    for (int i = 0; i < top; i++) allowed[ranked[i]] = true;
+                    for (int i = top; i < extra && ranked.length > top; i++)
+                        allowed[ranked[top + rnd.nextInt(ranked.length - top)]] = true;
+                    long dl = Math.min(end, System.nanoTime() + LNS_SECONDS * 1_000_000_000L);
+                    Wave w = dk.solve(best, allowed, dl, verbose);
+                    boolean improved = w.betterThan(best) && isSolutionFeasible(w.toChallengeSolution());
+                    if (improved) best = w;
+                    if (dk.neighborhoodExhausted) {
+                        if (extra >= ranked.length) break; // vizinhança já é a instância inteira
+                        extra = Math.min(maxExtra, Math.max(2, extra * 2));
+                    } else if (!dk.solverAnswered) {
+                        extra = extra / 2;
+                    }
+                }
+                stats.append(" lnsRounds=").append(round);
+            } catch (Throwable t) {
+                System.err.println("CP-SAT falhou, mantendo heurística: " + t);
+            }
+            log(stats, "cpsat", best, start);
+        }
+        stats.append(" optimal=").append(optimal);
+        System.out.println(stats);
+
+        if (best == null) return null;
+        ChallengeSolution sol = best.toChallengeSolution();
+        if (!isSolutionFeasible(sol)) System.err.println("ATENCAO: solucao infactivel!");
+        return sol;
+    }
+
+    private static void log(StringBuilder sb, String phase, Wave w, long start) {
+        double t = (System.nanoTime() - start) / 1e9;
+        sb.append(String.format(java.util.Locale.ROOT, " %s=%.6f@%.1fs", phase, w == null ? 0.0 : w.ratio(), t));
+        System.out.printf(java.util.Locale.ROOT, "[%6.1fs] %-6s %s%n", t, phase, w);
     }
 
     /*

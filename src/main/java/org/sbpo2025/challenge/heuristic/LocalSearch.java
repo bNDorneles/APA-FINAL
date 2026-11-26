@@ -106,29 +106,34 @@ public final class LocalSearch {
 
     /** Candidatos a entrar: corredores fora do conjunto que mais cobrem a demanda ainda não atendida. */
     private int[] candidates(int[] set, int k, boolean[] inSet) {
+        int[] all = rankOutside(set, k, inSet);
+        return Arrays.copyOf(all, Math.min(all.length, candidateLimit));
+    }
+
+    /**
+     * Ordena todos os corredores fora do conjunto pela cobertura da demanda residual
+     * Σ_i min(s_ai, demanda_i − capacidade_i). Custo O(Σ|a| + |A| log |A|).
+     */
+    public int[] rankOutside(int[] set, int k, boolean[] inSet) {
         System.arraycopy(in.totalDemand, 0, residual, 0, in.nItems);
         for (int j = 0; j < k; j++) {
             int[] it = in.aisleItem[set[j]], q = in.aisleQty[set[j]];
             for (int t = 0; t < it.length; t++) residual[it[t]] -= q[t];
         }
-        int n = in.nAisles - k;
-        int[] ids = new int[n];
         long[] score = new long[in.nAisles];
+        Integer[] boxed = new Integer[in.nAisles - k];
         int c = 0;
         for (int a = 0; a < in.nAisles; a++) {
             if (inSet[a]) continue;
-            long s = 0;
+            long sc = 0;
             int[] it = in.aisleItem[a], q = in.aisleQty[a];
-            for (int t = 0; t < it.length; t++) if (residual[it[t]] > 0) s += Math.min(q[t], residual[it[t]]);
-            score[a] = s;
-            ids[c++] = a;
+            for (int t = 0; t < it.length; t++) if (residual[it[t]] > 0) sc += Math.min(q[t], residual[it[t]]);
+            score[a] = sc;
+            boxed[c++] = a;
         }
-        Integer[] boxed = new Integer[c];
-        for (int i = 0; i < c; i++) boxed[i] = ids[i];
-        Arrays.sort(boxed, (x, y) -> Long.compare(score[y], score[x]));
-        int m = Math.min(c, candidateLimit);
-        int[] out = new int[m];
-        for (int i = 0; i < m; i++) out[i] = boxed[i];
+        Arrays.sort(boxed, 0, c, (x, y) -> Long.compare(score[y], score[x]));
+        int[] out = new int[c];
+        for (int i = 0; i < c; i++) out[i] = boxed[i];
         return out;
     }
 

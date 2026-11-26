@@ -70,7 +70,7 @@ class SolverComponentsTest {
             assertNotNull(w);
             assertTrue(s.isSolutionFeasible(w.toChallengeSolution()), "heurística infactível em " + c[0]);
             DinkelbachCpSat dk = new DinkelbachCpSat(in, 4);
-            Wave opt = dk.solve(w, System.nanoTime() + 20_000_000_000L, false);
+            Wave opt = dk.solve(w, null, System.nanoTime() + 20_000_000_000L, false);
             assertTrue(s.isSolutionFeasible(opt.toChallengeSolution()));
             assertTrue(dk.provedOptimal, "ótimo não provado em " + c[0]);
             assertEquals(Double.parseDouble(c[1]), opt.ratio(), 1e-9, c[0]);
