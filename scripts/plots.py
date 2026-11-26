@@ -1,4 +1,4 @@
-"""Gera os gráficos dos resultados (PNG, 2x) em results/figs/ para o relatório e os slides (Canva).
+"""Gera os gráficos dos resultados (PNG, 2x) em results/figs/ para o relatório e a apresentação.
 
 Uso: py scripts/plots.py [--summary results/summary.csv] [--runs results/raw/runs.csv] [--tag final]
 Paleta: slots 1-3 da paleta categórica validada (azul, laranja, água) para os datasets a, b, x.

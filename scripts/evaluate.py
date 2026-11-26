@@ -43,7 +43,7 @@ def load_optimal_flags():
 
 
 def write_markdown(rows, path, infeasible):
-    """Tabelas prontas para colar no relatório e nos slides."""
+    """Tabelas prontas para colar no relatório."""
     opt = load_optimal_flags()
     eq = lambda r: float(r["objective"]) >= float(r["best"]) - 1e-6
     lines = ["# Resultados", "", "## Resumo por dataset", "",

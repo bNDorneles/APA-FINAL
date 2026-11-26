@@ -45,7 +45,7 @@ scripts/evaluate.py            checker oficial em todas as soluções + compara�
 scripts/plots.py               gráficos dos resultados
 scripts/figuras_didaticas.py   figuras explicativas (exemplo pequeno e Dinkelbach)
 scripts/run_final.ps1          execução final completa (roda, valida e gera gráficos)
-docs/                          relatório técnico, conteúdo dos slides e roteiro do vídeo
+docs/                          relatório técnico
 solutions/{a,b,x}/             soluções entregues
 results/                       summary.csv, gráficos e logs das execuções
 ```
