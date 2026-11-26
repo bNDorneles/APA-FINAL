@@ -175,7 +175,9 @@ terminam em 30 s a 5 min). Tabela completa por instância em `results/summary.md
 
 **Rodada estendida (30 min).** O professor não exige o limite de 600 s do desafio, então as instâncias
 abaixo do melhor conhecido foram rodadas de novo com 30 min (`scripts/run_estendido.ps1`). a/0010 melhorou de
-16,767 para **16,798** (97,99% → 98,16%) e essa solução foi adotada em `solutions/`; b/0006 não mudou.
+16,767 para **16,798** (97,99% → 98,16%) e essa solução foi adotada em `solutions/`. b/0006 terminou com o
+mesmo valor (83,971) e a/0011 ficou pior (16,55 contra 16,75; nessa rodada sem o modelo completo), então as soluções
+de 600 s foram mantidas para essas duas.
 Todas as demais soluções são da rodada de 600 s.
 
 **Contribuição das fases** (média de % do melhor conhecido nas 50 instâncias, `contribuicao_fases.png`):
