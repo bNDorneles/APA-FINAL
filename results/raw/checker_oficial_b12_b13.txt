@@ -1,0 +1,6 @@
+b/0012:
+Is solution feasible: True
+Objective function value: 568.3636363636364
+b/0013:
+Is solution feasible: True
+Objective function value: 757.1111111111111
