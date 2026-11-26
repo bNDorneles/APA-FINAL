@@ -162,16 +162,21 @@ terminam em 30 s a 5 min). Tabela completa por instância em `results/summary.md
 
 | Dataset | Instâncias | % médio do melhor conhecido | Pior caso | Iguais ou acima do melhor | Ótimo provado | Infactíveis |
 |---|---|---|---|---|---|---|
-| A | 20 | 99,870% | 97,99% (a/0010) | 18 | 14 | 0 |
+| A | 20 | 99,878% | 98,16% (a/0010) | 18 | 14 | 0 |
 | B | 15 | 100,005% | 99,93% (b/0006) | 14 | 5 | 0 |
 | X | 15 | 100,000% | 100,00% | 15 | 4 | 0 |
-| **Total** | **50** | **99,949%** | 97,99% | **47** | **23** | **0** |
+| **Total** | **50** | **99,953%** | 98,16% | **47** | **23** | **0** |
 
 * **50/50 soluções factíveis.**
 * **47 de 50** iguais ou acima do melhor valor conhecido do desafio (melhor resultado entre todas as equipes, nas três fases).
 * **2 acima do melhor conhecido** (confirmadas com o `checker.py` oficial, `results/raw/checker_oficial_b12_b13.txt`): b/0012 (568,364 contra 567,636; +0,13%) e b/0013 (757,111 contra 757,000; +0,015%).
-* **3 abaixo:** a/0010 (16,767 contra 17,112; 97,99%), a/0011 (16,750 contra 16,850; 99,41%) e b/0006 (83,971 contra 84,028; 99,93%).
+* **3 abaixo:** a/0010 (16,798 contra 17,112; 98,16%), a/0011 (16,750 contra 16,850; 99,41%) e b/0006 (83,971 contra 84,028; 99,93%).
 * **23 ótimos provados** pelo Dinkelbach com CP-SAT (todos coincidem com o melhor conhecido, o que confirma que esses valores eram ótimos).
+
+**Rodada estendida (30 min).** O professor não exige o limite de 600 s do desafio, então as instâncias
+abaixo do melhor conhecido foram rodadas de novo com 30 min (`scripts/run_estendido.ps1`). a/0010 melhorou de
+16,767 para **16,798** (97,99% → 98,16%) e essa solução foi adotada em `solutions/`; b/0006 não mudou.
+Todas as demais soluções são da rodada de 600 s.
 
 **Contribuição das fases** (média de % do melhor conhecido nas 50 instâncias, `contribuicao_fases.png`):
 construtiva gulosa 96,27% → + ILS 99,80% → + Dinkelbach/LNS 99,95%.

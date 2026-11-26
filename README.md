@@ -23,7 +23,7 @@ Detalhes, modelo matemático e análise de complexidade: [`docs/relatorio.md`](d
 ## Resultados (600 s por instância)
 | Dataset | Instâncias | % médio do melhor conhecido | Iguais ou acima | Ótimo provado |
 |---|---|---|---|---|
-| A | 20 | 99,87% | 18 | 14 |
+| A | 20 | 99,88% | 18 | 14 |
 | B | 15 | 100,005% | 14 | 5 |
 | X | 15 | 100,00% | 15 | 4 |
 | **Total** | **50** | **99,95%** | **47** | **23** |

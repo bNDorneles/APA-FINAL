@@ -90,7 +90,7 @@ Regra de ouro: **pouco texto no slide**; a explicação vai na fala (ver `docs/r
 
   | Dataset | Instâncias | % médio do melhor | Iguais ou acima | Ótimo provado |
   |---|---|---|---|---|
-  | A | 20 | 99,87% | 18 | 14 |
+  | A | 20 | 99,88% | 18 | 14 |
   | B | 15 | 100,005% | 14 | 5 |
   | X | 15 | 100,00% | 15 | 4 |
   | **Total** | **50** | **99,95%** | **47** | **23** |
@@ -107,7 +107,7 @@ Regra de ouro: **pouco texto no slide**; a explicação vai na fala (ver `docs/r
 
 ### Slide 18 — Discussão crítica
 - O que funcionou: busca no espaço de corredores + subproblema exato
-- Onde ficou abaixo: a/0010 (97,99%), a/0011 (99,41%), b/0006 (99,93%) — muitos corredores, prova não fecha em 10 min
+- Onde ficou abaixo: a/0010 (98,16%), a/0011 (99,41%), b/0006 (99,93%) — muitos corredores, prova não fecha em 10 min
 - Limitações: o CP-SAT no modelo completo não escala; ótimo provado só nas pequenas
 - Próximos passos: limitantes superiores (relaxação linear), LNS em paralelo
 

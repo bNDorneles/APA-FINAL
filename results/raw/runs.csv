@@ -49,3 +49,5 @@ final,full,600,x,instance_0012.txt,580.2,1339.666667,3.8,1339.666667,173.9,1339.
 final,full,600,x,instance_0013.txt,580.4,1058.142857,4.8,1060.714286,173.9,1060.714286,580.0,False
 final,full,600,x,instance_0014.txt,580.4,1633.000000,3.7,1633.000000,173.9,1633.666667,579.7,False
 final,full,600,x,instance_0015.txt,263.2,258.333333,0.2,263.000000,29.0,263.909091,262.9,True
+estendido,full,1800,b,instance_0006.txt,10212.7,,,,,,,False
+estendido,full,1800,a,instance_0010.txt,2012.8,,,,,,,False
