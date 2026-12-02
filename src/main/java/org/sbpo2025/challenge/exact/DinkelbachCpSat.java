@@ -45,6 +45,11 @@ public final class DinkelbachCpSat {
     public int iterations = 0;
     /** true se o último solve chegou a obter alguma solução do CP-SAT (status FEASIBLE/OPTIMAL). */
     public boolean solverAnswered = false;
+    /**
+     * Nível de linearização do CP-SAT (-1 = padrão do solver). O nível 2 adiciona mais cortes da relaxação
+     * linear, o que fortalece o limitante e ajuda a fechar provas de otimalidade (usado na certificação).
+     */
+    public int linearizationLevel = -1;
 
     public DinkelbachCpSat(Instance in, int workers) {
         this.in = in;
@@ -85,6 +90,7 @@ public final class DinkelbachCpSat {
             CpSolver solver = new CpSolver();
             solver.getParameters().setMaxTimeInSeconds(remaining);
             solver.getParameters().setNumWorkers(workers);
+            if (linearizationLevel >= 0) solver.getParameters().setLinearizationLevel(linearizationLevel);
             // vigia: garante a parada no prazo mesmo se o CP-SAT demorar a checar o limite de tempo
             java.util.concurrent.ScheduledExecutorService wd =
                     java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {

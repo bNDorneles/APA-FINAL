@@ -162,15 +162,16 @@ terminam em 30 s a 5 min). Tabela completa por instância em `results/summary.md
 
 | Dataset | Instâncias | % médio do melhor conhecido | Pior caso | Iguais ou acima do melhor | Ótimo provado | Infactíveis |
 |---|---|---|---|---|---|---|
-| A | 20 | 99,878% | 98,16% (a/0010) | 18 | 14 | 0 |
-| B | 15 | 100,005% | 99,93% (b/0006) | 14 | 5 | 0 |
+| A | 20 | 99,916% | 98,32% (a/0010) | 19 | 14 | 0 |
+| B | 15 | 100,010% | 100,00% | 15 | 5 | 0 |
 | X | 15 | 100,000% | 100,00% | 15 | 4 | 0 |
-| **Total** | **50** | **99,953%** | 98,16% | **47** | **23** | **0** |
+| **Total** | **50** | **99,969%** | 98,32% | **49** | **23** | **0** |
 
 * **50/50 soluções factíveis.**
-* **47 de 50** iguais ou acima do melhor valor conhecido do desafio (melhor resultado entre todas as equipes, nas três fases).
+* **49 de 50** iguais ou acima do melhor valor conhecido do desafio (melhor resultado entre todas as equipes, nas três fases).
 * **2 acima do melhor conhecido** (confirmadas com o `checker.py` oficial, `results/raw/checker_oficial_b12_b13.txt`): b/0012 (568,364 contra 567,636; +0,13%) e b/0013 (757,111 contra 757,000; +0,015%).
-* **3 abaixo:** a/0010 (16,798 contra 17,112; 98,16%), a/0011 (16,750 contra 16,850; 99,41%) e b/0006 (83,971 contra 84,028; 99,93%).
+* **1 abaixo:** a/0010 (16,824 contra 17,112; 98,32%).
+* A tabela acima é a das soluções entregues: rodada de 600 s + os refinamentos descritos a seguir em a/0010, a/0011 e b/0006. Só na rodada de 600 s, a média era 99,953% e 47 de 50 empatavam ou superavam o melhor conhecido.
 * **23 ótimos provados** pelo Dinkelbach com CP-SAT (todos coincidem com o melhor conhecido, o que confirma que esses valores eram ótimos).
 
 **Rodada estendida (30 min).** O professor não exige o limite de 600 s do desafio, então as instâncias
@@ -180,7 +181,28 @@ mesmo valor (83,971) e a/0011 ficou pior (16,55 contra 16,75; nessa rodada sem o
 de 600 s foram mantidas para essas duas.
 Todas as demais soluções são da rodada de 600 s.
 
-**Contribuição das fases** (média de % do melhor conhecido nas 50 instâncias, `contribuicao_fases.png`):
+**LNS guiada pela relaxação linear.** Ideia vinda da comparação com outros grupos da turma: em vez de escolher os
+corredores candidatos da LNS pela demanda residual, resolvemos a **relaxação linear** do subproblema de Dinkelbach
+(com as restrições de cobertura `x_o ≤ Σ_{a∋i} y_a`, que a apertam) e usamos os corredores com maior `y` fracionário
+(`exact/LpRanker.java`, `bench/ImproveFromSolution.java`). Partindo das soluções já obtidas, com 20 min por instância:
+
+| Instância | Antes | Depois | Melhor conhecido |
+|---|---|---|---|
+| a/0010 | 16,798 | **16,824** | 17,112 |
+| a/0011 | 16,750 | **16,850** (em 4 s) | 16,850 |
+| b/0006 | 83,971 | **84,028** | 84,028 |
+
+As três soluções foram validadas pelo `checker.py` oficial e adotadas (log em `results/raw/lns_relaxacao_linear.log`).
+A melhora em a/0011 e b/0006 confirma o diagnóstico: os bons corredores dessas instâncias têm pouca oferta "residual"
+e ficavam fora dos candidatos; a relaxação linear os aponta diretamente.
+
+**Tentativa de certificar o ótimo de a/0013 e a/0014.** Outro grupo provou o ótimo dessas duas com HiGHS. Rodamos o
+Dinkelbach completo no CP-SAT com relaxação linear mais forte (`linearization_level = 2`) por 10 min em cada,
+partindo da nossa solução: o valor (igual ao melhor conhecido) não mudou, mas a prova não fechou (limitante de F ainda
+284 e 652; `results/raw/certificacao_otimo.txt`). Conclusão: para provar otimalidade nesse modelo, um solver de
+branch-and-bound baseado em LP (HiGHS, CPLEX) é mais adequado que o CP-SAT, cujo ponto forte é encontrar soluções.
+
+**Contribuição das fases** (rodada de 600 s) (média de % do melhor conhecido nas 50 instâncias, `contribuicao_fases.png`):
 construtiva gulosa 96,27% → + ILS 99,80% → + Dinkelbach/LNS 99,95%.
 
 Figuras: `results/figs/qualidade_por_instancia.png`, `results/figs/obtido_vs_best.png`,
@@ -194,11 +216,12 @@ Figuras: `results/figs/qualidade_por_instancia.png`, `results/figs/obtido_vs_bes
 * Combinar heurística e método exato: a heurística dá a solução inicial e o *hint*; o CP-SAT prova o ótimo
   nas pequenas e, via LNS, corrige o empacotamento nas grandes.
 
-**Sobre as instâncias abaixo do melhor conhecido**
+**Sobre as instâncias que ficaram abaixo do melhor conhecido na rodada de 600 s**
 * a/0010 e a/0011 têm muitos corredores (383 e 375). Por serem pequenas em número de pedidos, o modelo
   completo de Dinkelbach foi usado, mas o CP-SAT não conseguiu nem melhorar a solução da ILS nem provar o
   ótimo em 10 min: com centenas de corredores, o limitante da relaxação fica fraco.
 * b/0006 ficou a 0,07%: diferença de poucas unidades no empacotamento, típica do limite de tempo.
+* A LNS guiada pela relaxação linear resolveu a/0011 e b/0006 e melhorou a/0010 (ver 4.3).
 
 **Limitações**
 * O modelo completo de Dinkelbach não escala: nas instâncias grandes não temos certificado de otimalidade,

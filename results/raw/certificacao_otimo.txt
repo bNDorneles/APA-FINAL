@@ -1,0 +1,8 @@
+== a/0013
+  Dinkelbach it1: |O|=8321 |A|=413 lambda=117,3846 F=0 FEASIBLE bound=284
+RESULT start=117.384615 final=117.384615 proved=false time=602.7s level=2
+== a/0014
+  Dinkelbach it1: |O|=12334 |A|=413 lambda=181,6364 F=0 FEASIBLE bound=652
+RESULT start=181.636364 final=181.636364 proved=false time=610.8s level=2
+
+[exited with code 0]

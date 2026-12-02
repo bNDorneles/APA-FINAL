@@ -20,15 +20,16 @@ maximizando **unidades coletadas / número de corredores visitados**.
 
 Detalhes, modelo matemático e análise de complexidade: [`docs/relatorio.md`](docs/relatorio.md).
 
-## Resultados (600 s por instância)
+## Resultados
 | Dataset | Instâncias | % médio do melhor conhecido | Iguais ou acima | Ótimo provado |
 |---|---|---|---|---|
-| A | 20 | 99,88% | 18 | 14 |
-| B | 15 | 100,005% | 14 | 5 |
+| A | 20 | 99,92% | 19 | 14 |
+| B | 15 | 100,01% | 15 | 5 |
 | X | 15 | 100,00% | 15 | 4 |
-| **Total** | **50** | **99,95%** | **47** | **23** |
+| **Total** | **50** | **99,97%** | **49** | **23** |
 
 50/50 soluções factíveis. b/0012 e b/0013 ficaram acima do melhor valor conhecido do desafio.
+Soluções da rodada de 600 s, refinadas em a/0010, a/0011 e b/0006 pela LNS guiada pela relaxação linear (`bench/ImproveFromSolution`).
 Tabela completa: [`results/summary.md`](results/summary.md) · soluções: [`solutions/`](solutions/) · gráficos: [`results/figs/`](results/figs/).
 
 ## Estrutura
