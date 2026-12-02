@@ -1,0 +1,18 @@
+== a/0010 13:39
+inicio 16.797753 (89 corredores), 188 corredores com y>0 na relaxacao
+[  186s] melhora: 16.800000 (90 corredores)
+[  609s] melhora: 16.822222 (90 corredores)
+[  793s] melhora: 16.824176 (91 corredores)
+RESULT start=16.797753 final=16.824176 rounds=20 time=1200s
+gravado em solutions_lp/a/instance_0010.txt
+== a/0011 13:59
+inicio 16.750000 (20 corredores), 238 corredores com y>0 na relaxacao
+[    4s] melhora: 16.850000 (20 corredores)
+RESULT start=16.750000 final=16.850000 rounds=33 time=1200s
+gravado em solutions_lp/a/instance_0011.txt
+== b/0006 14:19
+inicio 83.971429 (35 corredores), 95 corredores com y>0 na relaxacao
+[   95s] melhora: 84.027778 (36 corredores)
+RESULT start=83.971429 final=84.027778 rounds=21 time=1200s
+gravado em solutions_lp/b/instance_0006.txt
+FIM 14:39
