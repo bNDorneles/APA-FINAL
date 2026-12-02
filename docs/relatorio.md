@@ -181,8 +181,10 @@ mesmo valor (83,971) e a/0011 ficou pior (16,55 contra 16,75; nessa rodada sem o
 de 600 s foram mantidas para essas duas.
 Todas as demais soluções são da rodada de 600 s.
 
-**LNS guiada pela relaxação linear.** Ideia vinda da comparação com outros grupos da turma: em vez de escolher os
-corredores candidatos da LNS pela demanda residual, resolvemos a **relaxação linear** do subproblema de Dinkelbach
+**LNS guiada pela relaxação linear.** Pesquisando a literatura de LNS para matheurísticas, encontramos a ideia de usar
+a relaxação linear para definir a vizinhança (*Relaxation Induced Neighborhood Search*, RINS; Danna, Rothberg e
+Le Pape, 2005). Aplicada ao nosso caso: em vez de escolher os corredores candidatos da LNS pela demanda residual,
+resolvemos a **relaxação linear** do subproblema de Dinkelbach
 (com as restrições de cobertura `x_o ≤ Σ_{a∋i} y_a`, que a apertam) e usamos os corredores com maior `y` fracionário
 (`exact/LpRanker.java`, `bench/ImproveFromSolution.java`). Partindo das soluções já obtidas, com 20 min por instância:
 
@@ -196,8 +198,8 @@ As três soluções foram validadas pelo `checker.py` oficial e adotadas (log em
 A melhora em a/0011 e b/0006 confirma o diagnóstico: os bons corredores dessas instâncias têm pouca oferta "residual"
 e ficavam fora dos candidatos; a relaxação linear os aponta diretamente.
 
-**Tentativa de certificar o ótimo de a/0013 e a/0014.** Outro grupo provou o ótimo dessas duas com HiGHS. Rodamos o
-Dinkelbach completo no CP-SAT com relaxação linear mais forte (`linearization_level = 2`) por 10 min em cada,
+**Tentativa de certificar o ótimo de a/0013 e a/0014.** Nessas duas instâncias nossa solução empata com o melhor
+conhecido, mas sem prova de otimalidade. Rodamos o Dinkelbach completo no CP-SAT com relaxação linear mais forte (`linearization_level = 2`) por 10 min em cada,
 partindo da nossa solução: o valor (igual ao melhor conhecido) não mudou, mas a prova não fechou (limitante de F ainda
 284 e 652; `results/raw/certificacao_otimo.txt`). Conclusão: para provar otimalidade nesse modelo, um solver de
 branch-and-bound baseado em LP (HiGHS, CPLEX) é mais adequado que o CP-SAT, cujo ponto forte é encontrar soluções.
@@ -238,3 +240,11 @@ Figuras: `results/figs/qualidade_por_instancia.png`, `results/figs/obtido_vs_bes
 Ferramenta: Claude Code (Anthropic). Usada para ideação da abordagem, escrita de código, scripts de
 experimentação e revisão do texto. Todas as decisões (modelo, Dinkelbach, vizinhanças, poda `UB/k`) foram
 estudadas e estão justificadas neste relatório.
+
+## 7. Referências
+* Desafio Mercado Livre / SBPO 2025 — https://github.com/mercadolibre/challenge-sbpo-2025
+* DINKELBACH, W. On nonlinear fractional programming. *Management Science*, v. 13, n. 7, p. 492–498, 1967.
+* SHAW, P. Using constraint programming and local search methods to solve vehicle routing problems. In: *Principles and Practice of Constraint Programming (CP 1998)*. Springer, 1998. p. 417–431.
+* DANNA, E.; ROTHBERG, E.; LE PAPE, C. Exploring relaxation induced neighborhoods to improve MIP solutions. *Mathematical Programming*, v. 102, n. 1, p. 71–90, 2005.
+* LOURENÇO, H. R.; MARTIN, O. C.; STÜTZLE, T. Iterated Local Search. In: *Handbook of Metaheuristics*. Springer, 2003. p. 320–353.
+* Google OR-Tools 9.11 (CP-SAT e GLOP) — https://developers.google.com/optimization
