@@ -1,12 +1,19 @@
-# material de apoio da disciplina (não versionar)
-# saídas temporárias de desenvolvimento
+# build
+target/
 *.class
+__pycache__/
+
+# IDE
 .idea/
 .vscode/
+
+# material local (não versionado)
 /*.pdf
-__pycache__/
+/Essense.*
 out/
-results/raw/
-target/
 solutions_estendido/
 solutions_lp/
+
+# logs grandes das execuções (os registros relevantes estão versionados em results/raw)
+results/raw/*.log
+!results/raw/lns_relaxacao_linear.log
